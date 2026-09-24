@@ -15,6 +15,9 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('magazijn.index')" :active="request()->routeIs('magazijn.*') || request()->routeIs('levering.*') || request()->routeIs('allergenen.*')">
+                        {{ __('Overzicht Magazijn Jamin') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -69,6 +72,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('magazijn.index')" :active="request()->routeIs('magazijn.*') || request()->routeIs('levering.*') || request()->routeIs('allergenen.*')">
+                {{ __('Overzicht Magazijn Jamin') }}
             </x-responsive-nav-link>
         </div>
 
