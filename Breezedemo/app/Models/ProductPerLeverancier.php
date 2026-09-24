@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use PDO;
+
+class ProductPerLeverancier extends Model
+{
+    use HasFactory;
+
+    protected $table = 'ProductPerLeverancier';
+    protected $primaryKey = 'Id';
+    public $timestamps = false;
+
+    protected $fillable = [
+        'LeverancierId',
+        'ProductId',
+        'DatumLevering',
+        'Aantal',
+        'DatumEerstVolgendeLevering',
+        'IsActief',
+        'Opmerking',
+        'DatumAangemaakt',
+        'DatumGewijzigd',
+    ];
+
+    /**
+     * Haal alle leveringen op voor een specifiek product, gesorteerd op DatumLevering oplopend.
+     * Maakt gebruik van OOP en PDO prepared statement.
+     *
+     * @param int $productId
+     * @return array
+     */
+    public static function getDeliveriesByProductId(int $productId): array
+    {
+        $pdo = DB::connection()->getPdo();
+
+        $sql = "SELECT 
+                    ppl.Id,
+                    ppl.LeverancierId,
+                    ppl.ProductId,
+                    ppl.DatumLevering,
+                    ppl.Aantal,
+                    ppl.DatumEerstVolgendeLevering,
+                    p.Naam AS ProductNaam
+                FROM ProductPerLeverancier ppl
+                INNER JOIN Product p ON ppl.ProductId = p.Id
+                WHERE ppl.ProductId = :productId
+                ORDER BY ppl.DatumLevering ASC";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':productId', $productId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_OBJ);
+    }
+
+    /**
+     * Haal de eerstvolgende verwachte leverdatum op voor een specifiek product via PDO.
+     *
+     * @param int $productId
+     * @return string|null
+     */
+    public static function getNextExpectedDeliveryDate(int $productId): ?string
+    {
+        $pdo = DB::connection()->getPdo();
+
+        $sql = "SELECT DatumEerstVolgendeLevering 
+                FROM ProductPerLeverancier 
+                WHERE ProductId = :productId 
+                  AND DatumEerstVolgendeLevering IS NOT NULL 
+                ORDER BY DatumEerstVolgendeLevering ASC 
+                LIMIT 1";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':productId', $productId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $row = $stmt->fetch(PDO::FETCH_OBJ);
+        return $row ? $row->DatumEerstVolgendeLevering : null;
+    }
+}
