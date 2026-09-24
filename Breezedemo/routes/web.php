@@ -18,11 +18,7 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
     Route::get('/magazijn', [MagazijnController::class, 'index'])->name('magazijn.index');
     Route::get('/magazijn/levering/{productId}', [LeveringController::class, 'show'])->name('levering.show');
-
-    // Tijdelijke placeholder voor allergenen route op deze feature-branch
-    Route::get('/magazijn/allergenen/{productId}', function ($productId) {
-        return redirect()->route('magazijn.index');
-    })->name('allergenen.show');
+    Route::get('/magazijn/allergenen/{productId}', [AllergeenController::class, 'show'])->name('allergenen.show');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
