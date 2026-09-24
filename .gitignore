@@ -1,0 +1,17 @@
+/Breezedemo/node_modules
+/Breezedemo/vendor
+/Breezedemo/.env
+/Breezedemo/.env.backup
+/Breezedemo/.env.production
+/Breezedemo/.phpunit.result.cache
+/Breezedemo/public/build
+/Breezedemo/public/hot
+/Breezedemo/public/storage
+/Breezedemo/storage/*.key
+/Breezedemo/storage/pail
+/Breezedemo/storage/framework/cache/data/*
+/Breezedemo/storage/framework/sessions/*
+/Breezedemo/storage/framework/views/*
+/Breezedemo/storage/logs/*.log
+.DS_Store
+Thumbs.db
