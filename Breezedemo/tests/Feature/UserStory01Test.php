@@ -21,7 +21,7 @@ class UserStory01Test extends TestCase
      */
     public function test_authenticated_user_can_view_magazijn_sorted_by_barcode(): void
     {
-        $user = User::first();
+        $user = User::first() ?? User::factory()->create();
         $response = $this->actingAs($user)->get('/magazijn');
 
         $response->assertStatus(200);
@@ -38,7 +38,7 @@ class UserStory01Test extends TestCase
      */
     public function test_user_story_01_scenario_01_mintnopjes_delivery_info(): void
     {
-        $user = User::first();
+        $user = User::first() ?? User::factory()->create();
         $response = $this->actingAs($user)->get('/magazijn/levering/1');
 
         $response->assertStatus(200);
@@ -61,7 +61,7 @@ class UserStory01Test extends TestCase
      */
     public function test_user_story_01_scenario_02_winegums_out_of_stock_redirect(): void
     {
-        $user = User::first();
+        $user = User::first() ?? User::factory()->create();
         $response = $this->actingAs($user)->get('/magazijn/levering/10');
 
         $response->assertStatus(200);
