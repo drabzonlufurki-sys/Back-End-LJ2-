@@ -34,6 +34,12 @@
                         >
                             Overzicht Magazijn Jamin
                         </a>
+                        <a
+                            href="{{ route('leverancier.index') }}"
+                            class="inline-block px-5 py-1.5 text-white bg-amber-600 hover:bg-amber-700 rounded-sm text-sm font-semibold leading-normal shadow"
+                        >
+                            Overzicht Leveranciers
+                        </a>
                     @else
                         <a
                             href="{{ route('login') }}"
@@ -57,12 +63,22 @@
             <main class="flex max-w-[335px] w-full flex-col-reverse lg:max-w-4xl lg:flex-row">
                 <div class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
                     <h1 class="mb-1 font-medium text-lg text-gray-900 dark:text-white">Jamin Magazijn Beheer</h1>
-                    <div class="my-4 p-4 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50">
-                        <h2 class="text-sm font-bold text-red-900 dark:text-red-300 mb-1">Overzicht Magazijn Jamin</h2>
-                        <p class="text-xs text-red-700 dark:text-red-400 mb-3">Bekijk alle producten gesorteerd op barcode, controleer leveringsdata en allergeneninformatie.</p>
-                        <a href="{{ route('magazijn.index') }}" class="inline-flex items-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider rounded shadow transition">
-                            Naar Overzicht Magazijn Jamin &rarr;
-                        </a>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+                        <div class="p-4 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50">
+                            <h2 class="text-sm font-bold text-red-900 dark:text-red-300 mb-1">Overzicht Magazijn Jamin</h2>
+                            <p class="text-xs text-red-700 dark:text-red-400 mb-3">Bekijk alle producten gesorteerd op barcode, controleer leveringsdata en allergeneninformatie.</p>
+                            <a href="{{ route('magazijn.index') }}" class="inline-flex items-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider rounded shadow transition">
+                                Naar Overzicht Magazijn Jamin &rarr;
+                            </a>
+                        </div>
+                        <div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50">
+                            <h2 class="text-sm font-bold text-amber-900 dark:text-amber-300 mb-1">Overzicht Leveranciers</h2>
+                            <p class="text-xs text-amber-700 dark:text-amber-400 mb-3">Bekijk leveranciers gesorteerd op diversiteit van producten en beheer nieuwe leveringen.</p>
+                            <a href="{{ route('leverancier.index') }}" class="inline-flex items-center px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold uppercase tracking-wider rounded shadow transition">
+                                Overzicht Leveranciers &rarr;
+                            </a>
+                        </div>
                     </div>
                     <p class="mb-2 text-[#706f6c] dark:text-[#A1A09A]">Handige links:</p>
                     <ul class="flex flex-col mb-4 lg:mb-6">

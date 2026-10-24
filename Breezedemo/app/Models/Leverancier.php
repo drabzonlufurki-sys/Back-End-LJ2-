@@ -51,8 +51,43 @@ class Leverancier extends Model
         $stmt = $pdo->prepare($sql);
         $stmt->bindParam(':productId', $productId, PDO::PARAM_INT);
         $stmt->execute();
-
         $result = $stmt->fetch(PDO::FETCH_OBJ);
+        return $result ?: null;
+    }
+
+    /**
+     * Haal het overzicht van alle leveranciers op inclusief het aantal verschillende
+     * producten dat zij leveren, gesorteerd op aantal verschillende producten aflopend.
+     * Maakt gebruik van OOP, PDO en de Stored Procedure sp_GetLeveranciersOverzicht.
+     *
+     * @return array
+     */
+    public static function getLeveranciersOverzicht(): array
+    {
+        $pdo = DB::connection()->getPdo();
+        $stmt = $pdo->prepare("CALL sp_GetLeveranciersOverzicht()");
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_OBJ);
+        $stmt->closeCursor();
+
+        return $results;
+    }
+
+    /**
+     * Haal leveranciergegevens op via Id met behulp van Stored Procedure sp_GetLeverancierById en PDO.
+     *
+     * @param int $id
+     * @return object|null
+     */
+    public static function getLeverancierById(int $id): ?object
+    {
+        $pdo = DB::connection()->getPdo();
+        $stmt = $pdo->prepare("CALL sp_GetLeverancierById(:id)");
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_OBJ);
+        $stmt->closeCursor();
+
         return $result ?: null;
     }
 }

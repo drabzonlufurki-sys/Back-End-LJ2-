@@ -82,4 +82,24 @@ class ProductPerLeverancier extends Model
         $row = $stmt->fetch(PDO::FETCH_OBJ);
         return $row ? $row->DatumEerstVolgendeLevering : null;
     }
+
+    /**
+     * Haal alle verschillende geleverde producten op voor een leverancier,
+     * gesorteerd op Aantal in Magazijn aflopend.
+     * Maakt gebruik van OOP, PDO en de Stored Procedure sp_GetGeleverdeProductenByLeverancier.
+     *
+     * @param int $leverancierId
+     * @return array
+     */
+    public static function getGeleverdeProductenByLeverancier(int $leverancierId): array
+    {
+        $pdo = DB::connection()->getPdo();
+        $stmt = $pdo->prepare("CALL sp_GetGeleverdeProductenByLeverancier(:leverancierId)");
+        $stmt->bindParam(':leverancierId', $leverancierId, PDO::PARAM_INT);
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_OBJ);
+        $stmt->closeCursor();
+
+        return $results;
+    }
 }
