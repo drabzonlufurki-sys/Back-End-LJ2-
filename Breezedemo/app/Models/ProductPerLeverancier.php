@@ -102,4 +102,28 @@ class ProductPerLeverancier extends Model
 
         return $results;
     }
+
+    /**
+     * Registreer een nieuwe levering en verhoog de voorraad in het magazijn.
+     * Maakt gebruik van OOP, PDO en de Stored Procedure sp_AddProductLevering.
+     *
+     * @param int $leverancierId
+     * @param int $productId
+     * @param int $aantal
+     * @param string|null $datumEerstVolgende
+     * @return bool
+     */
+    public static function addProductLevering(int $leverancierId, int $productId, int $aantal, ?string $datumEerstVolgende = null): bool
+    {
+        $pdo = DB::connection()->getPdo();
+        $stmt = $pdo->prepare("CALL sp_AddProductLevering(:leverancierId, :productId, :aantal, :datumEerstVolgende)");
+        $stmt->bindParam(':leverancierId', $leverancierId, PDO::PARAM_INT);
+        $stmt->bindParam(':productId', $productId, PDO::PARAM_INT);
+        $stmt->bindParam(':aantal', $aantal, PDO::PARAM_INT);
+        $stmt->bindParam(':datumEerstVolgende', $datumEerstVolgende);
+        $result = $stmt->execute();
+        $stmt->closeCursor();
+
+        return (bool)$result;
+    }
 }

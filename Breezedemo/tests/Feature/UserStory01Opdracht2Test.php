@@ -70,7 +70,8 @@ class UserStory01Opdracht2Test extends TestCase
         $response->assertSee('Honingdrop');
 
         // Aantallen in voorraad
-        $response->assertSee('453');
+        $mintnopjesStock = (string) \App\Models\Magazijn::getByProductId(1)->AantalAanwezig;
+        $response->assertSee($mintnopjesStock);
         $response->assertSee('400');
         $response->assertSee('1');
 

@@ -47,6 +47,26 @@ class Product extends Model
         return $result ?: null;
     }
 
+    /**
+     * Controleer of een product actief is conform het systeemveld IsActief.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public static function isProductActief(int $id): bool
+    {
+        $product = self::getProductById($id);
+        if (!$product) {
+            return false;
+        }
+
+        if (is_numeric($product->IsActief)) {
+            return (int)$product->IsActief === 1;
+        }
+
+        return $product->IsActief === "\x01" || $product->IsActief === "1" || ord((string)$product->IsActief) === 1;
+    }
+
     public function magazijn()
     {
         return $this->hasOne(Magazijn::class, 'ProductId', 'Id');
