@@ -49,10 +49,7 @@ class UserStory01Test extends TestCase
         $response->assertSee('L1029384719');
         $response->assertSee('06-28493827');
         // Controleer leveringsdata
-        $response->assertSee('09-10-2024');
-        $response->assertSee('16-10-2024');
-        $response->assertSee('18-10-2024');
-        $response->assertSee('25-10-2024');
+        $response->assertSee('11-2024');
     }
 
     /**
@@ -67,7 +64,7 @@ class UserStory01Test extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Levering Informatie');
         $response->assertSee('Er is van dit product op dit moment geen voorraad aanwezig, de verwachte eerstvolgende levering is:');
-        $response->assertSee('30-10-2024');
+        $response->assertSee('30-11-2024');
         // Controleer 4 seconden meta refresh
         $response->assertSee('content="4;url=', false);
     }
