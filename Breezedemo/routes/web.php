@@ -30,6 +30,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/leverancier/{leverancierId}/product/{productId}/levering', [LeveringController::class, 'create'])->name('levering.toevoegen');
     Route::post('/leverancier/{leverancierId}/product/{productId}/levering', [LeveringController::class, 'store'])->name('levering.store');
 
+    // Opdracht 03 - User Story 01: Wijzigen Leverancier
+    Route::get('/leveranciers/wijzigen', [LeverancierController::class, 'overzichtWijzigen'])->name('leverancier.wijzigen.overzicht');
+    Route::get('/leverancier/{id}/details', [LeverancierController::class, 'details'])->name('leverancier.details');
+    Route::get('/leverancier/{id}/edit', [LeverancierController::class, 'edit'])->name('leverancier.edit');
+    Route::post('/leverancier/{id}/update', [LeverancierController::class, 'update'])->name('leverancier.update');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
