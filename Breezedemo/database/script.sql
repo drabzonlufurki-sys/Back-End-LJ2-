@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Database Script voor Jamin Magazijn & Beheer
--- Opdracht: BE-opdracht 02 (IO-SD-2509AB)
--- Bevat 6 specificatietabellen met relaties, systeemvelden, initiële dataset en Stored Procedures
+-- Opdracht: BE-opdracht 03 (IO-SD-2509AB)
+-- Bevat 7 specificatietabellen met relaties, systeemvelden, initiële dataset en Stored Procedures
 -- ============================================================================
 
 SET FOREIGN_KEY_CHECKS = 0;
@@ -12,39 +12,60 @@ DROP TABLE IF EXISTS Magazijn;
 DROP TABLE IF EXISTS Allergeen;
 DROP TABLE IF EXISTS Product;
 DROP TABLE IF EXISTS Leverancier;
+DROP TABLE IF EXISTS Contact;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ----------------------------------------------------------------------------
--- Tabel: Leverancier
+-- Tabel 1: Contact
+-- ----------------------------------------------------------------------------
+CREATE TABLE Contact (
+    Id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    Straat VARCHAR(50) NOT NULL,
+    Huisnummer VARCHAR(10) NOT NULL,
+    Postcode VARCHAR(10) NOT NULL,
+    Stad VARCHAR(50) NOT NULL,
+    IsActief BIT(1) NOT NULL DEFAULT b'1',
+    Opmerking VARCHAR(250) NULL DEFAULT NULL,
+    DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- Tabel 2: Leverancier
 -- ----------------------------------------------------------------------------
 CREATE TABLE Leverancier (
     Id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     Naam VARCHAR(50) NOT NULL,
     ContactPersoon VARCHAR(50) NOT NULL,
     LeverancierNummer VARCHAR(20) NOT NULL UNIQUE,
-    Mobiel VARCHAR(15) NOT NULL,
+    Mobiel VARCHAR(15) NOT NULL UNIQUE,
+    ContactId INT UNSIGNED NOT NULL,
     IsActief BIT(1) NOT NULL DEFAULT b'1',
-    Opmerking VARCHAR(255) NULL DEFAULT NULL,
+    Opmerking VARCHAR(250) NULL DEFAULT NULL,
     DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-    DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
+    DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    CONSTRAINT fk_leverancier_contact FOREIGN KEY (ContactId) 
+        REFERENCES Contact (Id) 
+        ON DELETE RESTRICT 
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- Tabel: Product
+-- Tabel 3: Product
 -- ----------------------------------------------------------------------------
 CREATE TABLE Product (
     Id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     Naam VARCHAR(50) NOT NULL,
     Barcode VARCHAR(13) NOT NULL UNIQUE,
     IsActief BIT(1) NOT NULL DEFAULT b'1',
-    Opmerking VARCHAR(255) NULL DEFAULT NULL,
+    Opmerking VARCHAR(250) NULL DEFAULT NULL,
     DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- Tabel: Magazijn
+-- Tabel 4: Magazijn
 -- ----------------------------------------------------------------------------
 CREATE TABLE Magazijn (
     Id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -52,7 +73,7 @@ CREATE TABLE Magazijn (
     VerpakkingsEenheid DECIMAL(4,1) NOT NULL,
     AantalAanwezig INT NULL DEFAULT NULL,
     IsActief BIT(1) NOT NULL DEFAULT b'1',
-    Opmerking VARCHAR(255) NULL DEFAULT NULL,
+    Opmerking VARCHAR(250) NULL DEFAULT NULL,
     DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT fk_magazijn_product FOREIGN KEY (ProductId) 
@@ -62,27 +83,27 @@ CREATE TABLE Magazijn (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- Tabel: Allergeen
+-- Tabel 5: Allergeen
 -- ----------------------------------------------------------------------------
 CREATE TABLE Allergeen (
     Id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     Naam VARCHAR(50) NOT NULL,
     Omschrijving VARCHAR(255) NOT NULL,
     IsActief BIT(1) NOT NULL DEFAULT b'1',
-    Opmerking VARCHAR(255) NULL DEFAULT NULL,
+    Opmerking VARCHAR(250) NULL DEFAULT NULL,
     DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- Tabel: ProductPerAllergeen
+-- Tabel 6: ProductPerAllergeen
 -- ----------------------------------------------------------------------------
 CREATE TABLE ProductPerAllergeen (
     Id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ProductId INT UNSIGNED NOT NULL,
     AllergeenId INT UNSIGNED NOT NULL,
     IsActief BIT(1) NOT NULL DEFAULT b'1',
-    Opmerking VARCHAR(255) NULL DEFAULT NULL,
+    Opmerking VARCHAR(250) NULL DEFAULT NULL,
     DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT fk_ppa_product FOREIGN KEY (ProductId) 
@@ -96,7 +117,7 @@ CREATE TABLE ProductPerAllergeen (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- Tabel: ProductPerLeverancier
+-- Tabel 7: ProductPerLeverancier
 -- ----------------------------------------------------------------------------
 CREATE TABLE ProductPerLeverancier (
     Id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -106,7 +127,7 @@ CREATE TABLE ProductPerLeverancier (
     Aantal INT NOT NULL,
     DatumEerstVolgendeLevering DATE NULL DEFAULT NULL,
     IsActief BIT(1) NOT NULL DEFAULT b'1',
-    Opmerking VARCHAR(255) NULL DEFAULT NULL,
+    Opmerking VARCHAR(250) NULL DEFAULT NULL,
     DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT fk_ppl_leverancier FOREIGN KEY (LeverancierId) 
@@ -120,15 +141,26 @@ CREATE TABLE ProductPerLeverancier (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- Data Invoer: Leverancier (Inclusief nieuw record Quality Street)
+-- Data Invoer: Contact (Tabel 7 van opdracht 03)
 -- ============================================================================
-INSERT INTO Leverancier (Id, Naam, ContactPersoon, LeverancierNummer, Mobiel) VALUES
-(1, 'Venco', 'Bert van Linge', 'L1029384719', '06-28493827'),
-(2, 'Astra Sweets', 'Jasper del Monte', 'L1029284315', '06-39398734'),
-(3, 'Haribo', 'Sven Stalman', 'L1029324748', '06-24383291'),
-(4, 'Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823'),
-(5, 'De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234'),
-(6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456');
+INSERT INTO Contact (Id, Straat, Huisnummer, Postcode, Stad) VALUES
+(1, 'Van Gilslaan', '34', '1045CB', 'Hilvarenbeek'),
+(2, 'Den Dolderpad', '2', '1067RC', 'Utrecht'),
+(3, 'Fredo Raalteweg', '257', '1236OP', 'Nijmegen'),
+(4, 'Bertrand Russellhof', '21', '2034AP', 'Den Haag'),
+(5, 'Leon van Bonstraat', '213', '145XC', 'Lunteren'),
+(6, 'Bea van Lingenlaan', '234', '2197FG', 'Sint Pancras');
+
+-- ============================================================================
+-- Data Invoer: Leverancier (Inclusief ContactId)
+-- ============================================================================
+INSERT INTO Leverancier (Id, Naam, ContactPersoon, LeverancierNummer, Mobiel, ContactId) VALUES
+(1, 'Venco', 'Bert van Linge', 'L1029384719', '06-28493827', 1),
+(2, 'Astra Sweets', 'Jasper del Monte', 'L1029284315', '06-39398734', 2),
+(3, 'Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 3),
+(4, 'Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 4),
+(5, 'De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 5),
+(6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6);
 
 -- ============================================================================
 -- Data Invoer: Product (Winegums IsActief = 0 conform specificatie)
@@ -194,7 +226,7 @@ INSERT INTO ProductPerAllergeen (Id, ProductId, AllergeenId) VALUES
 (12, 13, 5);
 
 -- ============================================================================
--- Data Invoer: ProductPerLeverancier (November 2024 conform specificatie)
+-- Data Invoer: ProductPerLeverancier
 -- ============================================================================
 INSERT INTO ProductPerLeverancier (Id, LeverancierId, ProductId, DatumLevering, Aantal, DatumEerstVolgendeLevering) VALUES
 (1, 1, 1, '2024-11-09', 23, '2024-11-16'),
@@ -247,6 +279,7 @@ BEGIN
         l.ContactPersoon,
         l.LeverancierNummer,
         l.Mobiel,
+        l.ContactId,
         l.IsActief
     FROM Leverancier l
     WHERE l.Id = p_id
@@ -284,7 +317,6 @@ CREATE PROCEDURE sp_AddProductLevering(
     IN p_datumEerstVolgende DATE
 )
 BEGIN
-    -- 1. Voeg een nieuwe levering toe aan ProductPerLeverancier
     INSERT INTO ProductPerLeverancier (
         LeverancierId,
         ProductId,
@@ -307,11 +339,112 @@ BEGIN
         NOW(6)
     );
 
-    -- 2. Werk het aantal in het magazijn bij
     UPDATE Magazijn 
     SET 
         AantalAanwezig = COALESCE(AantalAanwezig, 0) + p_aantal,
         DatumGewijzigd = NOW(6)
     WHERE ProductId = p_productId;
+END //
+DELIMITER ;
+
+-- ============================================================================
+-- STORED PROCEDURES VOOR OPDRACHT 03 (Wijzigen Leverancier & Pagination)
+-- ============================================================================
+
+DROP PROCEDURE IF EXISTS sp_GetLeveranciersOverzichtPagination;
+DELIMITER //
+CREATE PROCEDURE sp_GetLeveranciersOverzichtPagination(
+    IN p_limit INT,
+    IN p_offset INT
+)
+BEGIN
+    SELECT 
+        l.Id,
+        l.Naam,
+        l.ContactPersoon,
+        l.LeverancierNummer,
+        l.Mobiel
+    FROM Leverancier l
+    ORDER BY l.Id ASC
+    LIMIT p_limit OFFSET p_offset;
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_GetLeveranciersCount;
+DELIMITER //
+CREATE PROCEDURE sp_GetLeveranciersCount()
+BEGIN
+    SELECT COUNT(*) AS Total FROM Leverancier;
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_GetLeverancierDetailsById;
+DELIMITER //
+CREATE PROCEDURE sp_GetLeverancierDetailsById(IN p_id INT)
+BEGIN
+    SELECT 
+        l.Id,
+        l.Naam,
+        l.ContactPersoon,
+        l.LeverancierNummer,
+        l.Mobiel,
+        c.Id AS ContactId,
+        c.Straat,
+        c.Huisnummer,
+        c.Postcode,
+        c.Stad
+    FROM Leverancier l
+    INNER JOIN Contact c ON l.ContactId = c.Id
+    WHERE l.Id = p_id
+    LIMIT 1;
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_UpdateLeverancierEnContact;
+DELIMITER //
+CREATE PROCEDURE sp_UpdateLeverancierEnContact(
+    IN p_id INT,
+    IN p_naam VARCHAR(50),
+    IN p_contactpersoon VARCHAR(50),
+    IN p_leveranciernummer VARCHAR(20),
+    IN p_mobiel VARCHAR(15),
+    IN p_straat VARCHAR(50),
+    IN p_huisnummer VARCHAR(10),
+    IN p_postcode VARCHAR(10),
+    IN p_stad VARCHAR(50)
+)
+BEGIN
+    DECLARE v_duplicate_count INT DEFAULT 0;
+
+    -- Controleer of het mobiele nummer al bestaat bij een andere leverancier (Scenario 02)
+    SELECT COUNT(*) INTO v_duplicate_count
+    FROM Leverancier
+    WHERE Mobiel = p_mobiel AND Id != p_id;
+
+    IF v_duplicate_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens';
+    END IF;
+
+    -- Update Leverancier
+    UPDATE Leverancier
+    SET 
+        Naam = p_naam,
+        ContactPersoon = p_contactpersoon,
+        LeverancierNummer = p_leveranciernummer,
+        Mobiel = p_mobiel,
+        DatumGewijzigd = NOW(6)
+    WHERE Id = p_id;
+
+    -- Update Contact behorend bij deze leverancier
+    UPDATE Contact c
+    INNER JOIN Leverancier l ON c.Id = l.ContactId
+    SET 
+        c.Straat = p_straat,
+        c.Huisnummer = p_huisnummer,
+        c.Postcode = p_postcode,
+        c.Stad = p_stad,
+        c.DatumGewijzigd = NOW(6)
+    WHERE l.Id = p_id;
 END //
 DELIMITER ;

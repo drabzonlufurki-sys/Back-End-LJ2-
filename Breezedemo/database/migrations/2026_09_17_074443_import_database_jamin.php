@@ -9,16 +9,14 @@ return new class extends Migration
      * Run the migrations.
      *
      * Runs the DDL/DML portion of script.sql via PDO (unprepared).
-     * The stored procedures are created separately via MySQL CLI because
-     * PDO cannot handle the DELIMITER syntax required for multi-statement procedures.
+     * The stored procedures are also created directly via PDO unprepared statements.
      */
     public function up(): void
     {
         $sqlFile = database_path('script.sql');
         $fullSql = file_get_contents($sqlFile);
 
-        // Split off stored procedures (everything from first DELIMITER // to end)
-        // Everything before the stored procedures can be run through PDO
+        // Split off stored procedures (everything before the first DELIMITER // or CREATE PROCEDURE)
         $delimiterPos = strpos($fullSql, 'DELIMITER //');
         if ($delimiterPos !== false) {
             $ddlDml = substr($fullSql, 0, $delimiterPos);
@@ -29,24 +27,11 @@ return new class extends Migration
         // Run DDL + DML statements through PDO
         DB::unprepared($ddlDml);
 
-        // Create stored procedures using raw MySQL CLI (bypasses DELIMITER limitation)
-        $dbConfig  = config('database.connections.mysql');
-        $host      = $dbConfig['host'];
-        $port      = $dbConfig['port'];
-        $database  = $dbConfig['database'];
-        $username  = $dbConfig['username'];
-        $password  = $dbConfig['password'];
-
-        $mysqlBin = 'C:\\wamp64\\bin\\mysql\\mysql8.4.7\\bin\\mysql.exe';
-        if (!file_exists($mysqlBin)) {
-            // Fallback to PATH
-            $mysqlBin = 'mysql';
-        }
-
+        // Define and create all Stored Procedures directly through PDO
         $procedures = [
             'sp_GetLeveranciersOverzicht' => "CREATE PROCEDURE sp_GetLeveranciersOverzicht()
 BEGIN
-    SELECT
+    SELECT 
         l.Id,
         l.Naam,
         l.ContactPersoon,
@@ -58,22 +43,25 @@ BEGIN
     GROUP BY l.Id, l.Naam, l.ContactPersoon, l.LeverancierNummer, l.Mobiel
     ORDER BY AantalVerschillendeProducten DESC;
 END",
+
             'sp_GetLeverancierById' => "CREATE PROCEDURE sp_GetLeverancierById(IN p_id INT)
 BEGIN
-    SELECT
+    SELECT 
         l.Id,
         l.Naam,
         l.ContactPersoon,
         l.LeverancierNummer,
         l.Mobiel,
+        l.ContactId,
         l.IsActief
     FROM Leverancier l
     WHERE l.Id = p_id
     LIMIT 1;
 END",
+
             'sp_GetGeleverdeProductenByLeverancier' => "CREATE PROCEDURE sp_GetGeleverdeProductenByLeverancier(IN p_leverancierId INT)
 BEGIN
-    SELECT
+    SELECT 
         p.Id AS ProductId,
         p.Naam AS ProductNaam,
         p.Barcode,
@@ -88,6 +76,7 @@ BEGIN
     GROUP BY p.Id, p.Naam, p.Barcode, p.IsActief, m.AantalAanwezig, m.VerpakkingsEenheid
     ORDER BY m.AantalAanwezig DESC;
 END",
+
             'sp_AddProductLevering' => "CREATE PROCEDURE sp_AddProductLevering(
     IN p_leverancierId INT,
     IN p_productId INT,
@@ -117,19 +106,100 @@ BEGIN
         NOW(6)
     );
 
-    UPDATE Magazijn
-    SET
+    UPDATE Magazijn 
+    SET 
         AantalAanwezig = COALESCE(AantalAanwezig, 0) + p_aantal,
         DatumGewijzigd = NOW(6)
     WHERE ProductId = p_productId;
 END",
+
+            'sp_GetLeveranciersOverzichtPagination' => "CREATE PROCEDURE sp_GetLeveranciersOverzichtPagination(
+    IN p_limit INT,
+    IN p_offset INT
+)
+BEGIN
+    SELECT 
+        l.Id,
+        l.Naam,
+        l.ContactPersoon,
+        l.LeverancierNummer,
+        l.Mobiel
+    FROM Leverancier l
+    ORDER BY l.Id ASC
+    LIMIT p_limit OFFSET p_offset;
+END",
+
+            'sp_GetLeveranciersCount' => "CREATE PROCEDURE sp_GetLeveranciersCount()
+BEGIN
+    SELECT COUNT(*) AS Total FROM Leverancier;
+END",
+
+            'sp_GetLeverancierDetailsById' => "CREATE PROCEDURE sp_GetLeverancierDetailsById(IN p_id INT)
+BEGIN
+    SELECT 
+        l.Id,
+        l.Naam,
+        l.ContactPersoon,
+        l.LeverancierNummer,
+        l.Mobiel,
+        c.Id AS ContactId,
+        c.Straat,
+        c.Huisnummer,
+        c.Postcode,
+        c.Stad
+    FROM Leverancier l
+    INNER JOIN Contact c ON l.ContactId = c.Id
+    WHERE l.Id = p_id
+    LIMIT 1;
+END",
+
+            'sp_UpdateLeverancierEnContact' => "CREATE PROCEDURE sp_UpdateLeverancierEnContact(
+    IN p_id INT,
+    IN p_naam VARCHAR(50),
+    IN p_contactpersoon VARCHAR(50),
+    IN p_leveranciernummer VARCHAR(20),
+    IN p_mobiel VARCHAR(15),
+    IN p_straat VARCHAR(50),
+    IN p_huisnummer VARCHAR(10),
+    IN p_postcode VARCHAR(10),
+    IN p_stad VARCHAR(50)
+)
+BEGIN
+    DECLARE v_duplicate_count INT DEFAULT 0;
+
+    SELECT COUNT(*) INTO v_duplicate_count
+    FROM Leverancier
+    WHERE Mobiel = p_mobiel AND Id != p_id;
+
+    IF v_duplicate_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens';
+    END IF;
+
+    UPDATE Leverancier
+    SET 
+        Naam = p_naam,
+        ContactPersoon = p_contactpersoon,
+        LeverancierNummer = p_leveranciernummer,
+        Mobiel = p_mobiel,
+        DatumGewijzigd = NOW(6)
+    WHERE Id = p_id;
+
+    UPDATE Contact c
+    INNER JOIN Leverancier l ON c.Id = l.ContactId
+    SET 
+        c.Straat = p_straat,
+        c.Huisnummer = p_huisnummer,
+        c.Postcode = p_postcode,
+        c.Stad = p_stad,
+        c.DatumGewijzigd = NOW(6)
+    WHERE l.Id = p_id;
+END",
         ];
 
         foreach ($procedures as $name => $body) {
-            $passArg = $password !== '' ? "-p{$password}" : '';
-            $dropAndCreate = "DROP PROCEDURE IF EXISTS {$name}; {$body}";
-            $cmd = "\"{$mysqlBin}\" -h{$host} -P{$port} -u{$username} {$passArg} {$database} --delimiter=\"//\" -e \"DROP PROCEDURE IF EXISTS {$name}// {$body}//\" 2>&1";
-            exec($cmd, $output, $retCode);
+            DB::unprepared("DROP PROCEDURE IF EXISTS {$name}");
+            DB::unprepared($body);
         }
     }
 
@@ -139,6 +209,10 @@ END",
     public function down(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_UpdateLeverancierEnContact');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeverancierDetailsById');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeveranciersCount');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeveranciersOverzichtPagination');
         DB::statement('DROP PROCEDURE IF EXISTS sp_AddProductLevering');
         DB::statement('DROP PROCEDURE IF EXISTS sp_GetGeleverdeProductenByLeverancier');
         DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeverancierById');
@@ -149,6 +223,7 @@ END",
         DB::statement('DROP TABLE IF EXISTS Allergeen');
         DB::statement('DROP TABLE IF EXISTS Product');
         DB::statement('DROP TABLE IF EXISTS Leverancier');
+        DB::statement('DROP TABLE IF EXISTS Contact');
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 };
