@@ -62,16 +62,18 @@ class UserStory01Opdracht3Test extends TestCase
     {
         $user = User::first() ?? User::factory()->create();
 
-        // Astra Sweets heeft Id 2
-        $response = $this->actingAs($user)->get('/leverancier/2/details');
+        // Venco heeft Id 1
+        $response = $this->actingAs($user)->get('/leverancier/1/details');
         $response->assertStatus(200);
         $response->assertSee('Leverancier Details');
-        $response->assertSee('Astra Sweets');
-        $response->assertSee('Jasper del Monte');
-        $response->assertSee('L1029284315');
-        $response->assertSee('Den Dolderpad');
-        $response->assertSee('1067RC');
-        $response->assertSee('Utrecht');
+        $response->assertSee('Venco');
+        $response->assertSee('Bert van Linge');
+        $response->assertSee('L1029384719');
+        $response->assertSee('06-28493827');
+        $response->assertSee('Van Gilslaan');
+        $response->assertSee('34');
+        $response->assertSee('1045CB');
+        $response->assertSee('Hilvarenbeek');
         $response->assertSee('Wijzig');
     }
 
