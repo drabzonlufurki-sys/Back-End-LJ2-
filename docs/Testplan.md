@@ -1,15 +1,15 @@
-# Testplan - BE-opdracht 03: Wijzigen Leverancier
+# Testplan - BE-opdracht 04: Overzicht Allergenen
 
 **Opleiding:** Software Developer (IO-SD-2509AB)  
 **Vak:** Back-End Leerjaar 2 (BE-LJ2)  
-**Opdracht:** BE-opdracht 03  
+**Opdracht:** BE-opdracht 04  
 **Auteur:** Student  
-**Datum:** 20 november 2026
+**Datum:** 9 december 2026
 
 ---
 
 ## 1. Doel van het Testplan
-Het doel van dit testplan is om systematisch te verifiëren dat User Story 01 (*Wijzigen leverancier*) correct functioneert conform de acceptatiecriteria en wireframes van BE-opdracht 03.
+Het doel van dit testplan is om systematisch te verifiëren dat User Story 01 (*Overzicht Allergenen*) correct functioneert conform alle drie de scenario's, de 4 wireframes, de pagination-eis (maximaal 4 records) en de validatie/foutafhandeling van BE-opdracht 04.
 
 ---
 
@@ -17,10 +17,10 @@ Het doel van dit testplan is om systematisch te verifiëren dat User Story 01 (*
 
 | Test Case | Scenario / Functionaliteit | Beschrijving | Verwacht Resultaat |
 | :--- | :--- | :--- | :--- |
-| **TC-01** | Wireframe-01 (Homepage) | Ingelogde gebruiker ziet de link "Wijzigen Leveranciers". | Link is zichtbaar en klikbaar op de Manager homepage / dashboard. |
-| **TC-02** | Wireframe-02 (Paginering) | Overzicht leveranciers met server-side pagination max 4 records. | Pagina 1 toont 4 leveranciers; pagina 2 toont 2 leveranciers. Paginatieknoppen functioneren correct. |
-| **TC-03** | Wireframe-03 (Details) | Klik op pen-icoon bij Astra Sweets. | Scherm *Leverancier Details* toont alle 8 velden (incl. adres: Den Dolderpad 2, 1067RC Utrecht). Knoppen [Wijzig], [terug], [home] aanwezig. |
-| **TC-04** | Scenario 01 (Succesvol) | Klik op [Wijzig] bij Astra Sweets; wijzig Mobiel naar `06-39398825` en Straatnaam naar `Den Dolderlaan`; klik op [Sla Op]. | Melding *"De wijzigingen zijn doorgevoerd"*; na 3 seconden automatische redirect naar *Leverancier Details*; gegevens zijn in de database gewijzigd. |
-| **TC-05** | Scenario 02 (Storing / Duplicaat) | Klik op [Wijzig] bij De Bron; wijzig Mobiel naar `06-39398825` (al in gebruik door Astra Sweets); klik op [Sla Op]. | Melding *"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"*; na 3 seconden automatische redirect naar *Leverancier Details*; gegevens worden niet gewijzigd. |
-| **TC-06** | Unit Test: Paginering Limit | Uitvoeren van `test_get_leveranciers_paginated_respects_limit()`. | Methode retourneert maximaal 4 objecten met juiste eigenschappen. Test slaagt groen. |
-| **TC-07** | Unit Test: Totaaltelling | Uitvoeren van `test_get_leveranciers_count_returns_positive_integer()`. | Methode retourneert het juiste aantal leveranciers (minimaal 6). Test slaagt groen. |
+| **TC-01** | Wireframe-01 (Homepage) & Wireframe-02 (Sortering + Pagination) | Ingelogde manager klikt op de link "Overzicht Allergenen" op de homepage/dashboard. | Scherm *Overzicht Allergenen* opent met producten gesorteerd (A-Z) op productnaam en maximaal 4 records per pagina (server-side pagination). |
+| **TC-02** | Scenario 01 (Filter op Lactose) | Selecteer in de keuzelijst het allergeen `Lactose` en klik op de knop `Maak selectie`. | Alleen producten die het allergeen `Lactose` bevatten (`Honingdrop`, `Kruis Drop`, `Zoute Ruitjes`) worden getoond. |
+| **TC-03** | Scenario 02 (Leverancier met adresgegevens) | Selecteer `Lactose`, klik op `Maak selectie` en klik op het `?` icoon bij `Kruis Drop`. | Pagina *Overzicht Leverancier gegevens* toont: `De Bron`, `Remco Veenstra`, `06-34291234`, `Lunteren`, `Leon van Bonstraat`, `213`. |
+| **TC-04** | Scenario 03 (Leverancier zonder adresgegevens) | Selecteer `Soja`, klik op `Maak selectie` en klik op het `?` icoon bij `Drop ninja’s`. | Pagina *Overzicht Leverancier gegevens* toont: `Hom Ken Food`, `Hom Ken`, `06-23458477` en de mededeling `Er zijn geen adresgegevens bekent`. |
+| **TC-05** | Validatie & Foutafhandeling | Voer een ongeldige filterparameter (`allergeen_id=abc`) of niet-bestaand productId (`99999`) in. | Validatiefout bij ongeldig `allergeen_id`; 404 foutpagina bij niet-bestaand product. |
+| **TC-06** | Unit Test 01 (`Allergeen::getAllAllergenen`) | Roep `Allergeen::getAllAllergenen()` aan. | Retourneert 5 actieve allergenen gesorteerd op `Naam` (A-Z). Test slaagt groen. |
+| **TC-07** | Unit Test 02 (`Allergeen::getProductenMetAllergenen` & `Count`) | Roep `getProductenMetAllergenen(null, 4, 0)` en `getProductenMetAllergenenCount(null)` aan. | Retourneert maximaal 4 records met verwachte velden en een totaal van minimaal 13 records. Test slaagt groen. |

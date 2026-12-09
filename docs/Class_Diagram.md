@@ -1,7 +1,7 @@
-# Class Diagram - BE-opdracht 03: Wijzigen Leverancier
+# Class Diagram - BE-opdracht 04: Overzicht Allergenen
 
 **Opleiding:** Software Developer (IO-SD-2509AB)  
-**Opdracht:** BE-opdracht 03 (Jamin Magazijnbeheer)  
+**Opdracht:** BE-opdracht 04 (Jamin Magazijnbeheer)  
 **Architectuur:** MVC-Framework (Laravel) met PDO en Stored Procedures
 
 ---
@@ -13,19 +13,42 @@ classDiagram
     direction TB
 
     class Route {
-        +GET /leveranciers/wijzigen
-        +GET /leverancier/{id}/details
-        +GET /leverancier/{id}/edit
-        +POST /leverancier/{id}/update
+        +GET /allergenen
+        +GET /allergenen/product/{productId}/leverancier
+        +GET /magazijn/allergenen/{productId}
     }
 
-    class LeverancierController {
-        +overzichtWijzigen(Request request): View
-        +details(int id): View
-        +edit(int id): View
-        +update(Request request, int id): View
-        +index(): View
-        +producten(int leverancierId): View
+    class AllergeenController {
+        +overzicht(Request request): View
+        +leverancierInfo(int productId): View
+        +show(int productId): View
+    }
+
+    class Allergeen {
+        +int Id
+        +string Naam
+        +string Omschrijving
+        +bool IsActief
+        +string Opmerking
+        +DateTime DatumAangemaakt
+        +DateTime DatumGewijzigd
+        +getAllAllergenen(): array
+        +getProductenMetAllergenen(int? allergeenId, int limit, int offset): array
+        +getProductenMetAllergenenCount(int? allergeenId): int
+        +getAllergenenByProductId(int productId): array
+    }
+
+    class Product {
+        +int Id
+        +string Naam
+        +string Barcode
+        +bool IsActief
+        +string Opmerking
+        +DateTime DatumAangemaakt
+        +DateTime DatumGewijzigd
+        +getProductById(int id): object
+        +isProductActief(int id): bool
+        +allergenen(): BelongsToMany
     }
 
     class Leverancier {
@@ -34,17 +57,9 @@ classDiagram
         +string ContactPersoon
         +string LeverancierNummer
         +string Mobiel
-        +int ContactId
+        +int? ContactId
         +bool IsActief
-        +string Opmerking
-        +DateTime DatumAangemaakt
-        +DateTime DatumGewijzigd
-        +getLeveranciersPaginated(int limit, int offset): array
-        +getLeveranciersCount(): int
-        +getLeverancierDetailsById(int id): object
-        +updateLeverancierEnContact(int id, string naam, string contactpersoon, string leveranciernummer, string mobiel, string straat, string huisnummer, string postcode, string stad): bool
-        +getLeveranciersOverzicht(): array
-        +getLeverancierById(int id): object
+        +getLeverancierGegevensByProductId(int productId): object
         +contact(): BelongsTo
     }
 
@@ -55,31 +70,32 @@ classDiagram
         +string Postcode
         +string Stad
         +bool IsActief
-        +string Opmerking
-        +DateTime DatumAangemaakt
-        +DateTime DatumGewijzigd
         +leverancier(): HasOne
     }
 
     class StoredProcedures {
         <<MySQL Database>>
-        +sp_GetLeveranciersOverzichtPagination(p_limit, p_offset)
-        +sp_GetLeveranciersCount()
-        +sp_GetLeverancierDetailsById(p_id)
-        +sp_UpdateLeverancierEnContact(p_id, p_naam, p_contactpersoon, p_leveranciernummer, p_mobiel, p_straat, p_huisnummer, p_postcode, p_stad)
+        +sp_GetAllAllergenen()
+        +sp_GetProductenMetAllergenen(p_allergeenId, p_limit, p_offset)
+        +sp_GetProductenMetAllergenenCount(p_allergeenId)
+        +sp_GetLeverancierGegevensByProductId(p_productId)
     }
 
     class BladeViews {
         <<Presentation Layer>>
-        +Wireframe_01_Dashboard
-        +Wireframe_02_OverzichtWijzigen
-        +Wireframe_03_LeverancierDetails
-        +Wireframe_04_WijzigFormulier
+        +Wireframe_01_Dashboard_Homepage
+        +Wireframe_02_OverzichtAllergenen
+        +Wireframe_03_OverzichtLeverancierGegevens
+        +Wireframe_04_LeverancierZonderAdresgegevens
     }
 
-    Route --> LeverancierController : aanroepen via HTTP
-    LeverancierController --> Leverancier : data opvragen & bijwerken
-    LeverancierController --> BladeViews : data doorsturen naar view
-    Leverancier --> Contact : 1 op 1 relatie
+    Route --> AllergeenController : aanroepen via HTTP
+    AllergeenController --> Allergeen : allergenen & gefilterde producten
+    AllergeenController --> Product : productcontrole via Id
+    AllergeenController --> Leverancier : leveranciergegevens ophalen
+    AllergeenController --> BladeViews : data doorsturen naar view
+    Leverancier --> Contact : 0..1 relatie (nullable ContactId)
+    Product --> Allergeen : n:m via ProductPerAllergeen
+    Allergeen ..> StoredProcedures : voert uit via PDO
     Leverancier ..> StoredProcedures : voert uit via PDO
 ```

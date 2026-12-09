@@ -1,42 +1,34 @@
-# Video Demonstraties Jamin Magazijn Applicatie - Opdracht 03
+# Video Demonstraties Jamin Magazijn Applicatie - Opdracht 04
 
-Plaats in deze map je schermopname van BE-opdracht 03 (bijvoorbeeld `demonstratie_opdracht_03.mp4`):
+Plaats in deze map je schermopname van BE-opdracht 04 (bijvoorbeeld `demonstratie_opdracht_04.mp4`):
 - Opgenomen met `Win` + `Shift` + `S` of Xbox Game Bar (`Win` + `G`)
-- Duur: maximaal 60 seconden
+- Duur: maximaal 120 seconden
 - Geen code filmen, alleen de handelingen in de browser en PhpMyAdmin.
 
-## Te tonen handelingen in het filmpje (max 60 sec):
+## Te tonen handelingen in het filmpje (max 120 sec):
 
 1. **Createscript & Tabellen (PhpMyAdmin / Database)**:
    - Laat kort de **7 tabellen** zien: `Contact`, `Leverancier`, `Product`, `Magazijn`, `Allergeen`, `ProductPerAllergeen`, `ProductPerLeverancier`.
-   - Laat zien dat de tabel `Contact` bestaat en dat `Leverancier` de foreign key `ContactId` heeft.
-   - Laat kort zien dat de Stored Procedures (`sp_GetLeveranciersOverzichtPagination`, `sp_GetLeverancierDetailsById`, `sp_UpdateLeverancierEnContact`) aanwezig zijn.
+   - Laat in `Leverancier` het nieuwe record **Hom Ken Food** (`ContactId = NULL`) zien en in `Product` het nieuwe record **Drop ninja’s**.
+   - Laat kort zien dat de Stored Procedures (`sp_GetAllAllergenen`, `sp_GetProductenMetAllergenen`, `sp_GetProductenMetAllergenenCount`, `sp_GetLeverancierGegevensByProductId`) aanwezig zijn.
 
-2. **User Story 01 - Wireframe-01 & Wireframe-02**:
+2. **User Story 01 - Wireframe-01 & Wireframe-02 (Overzicht Allergenen + Pagination)**:
    - Log in op de Jamin webapplicatie (`magazijn@jamin.nl` / `password`).
-   - Klik op de link **Wijzigen Leveranciers** op de Manager homepage / dashboard.
-   - Je komt op het scherm **Overzicht leveranciers**.
-   - Laat zien dat er **server-side paginering** is toegepast met **maximaal 4 records per pagina**:
-     - Pagina 1 toont 4 leveranciers (Venco, Astra Sweets, Haribo, Basset).
-     - Klik op pagina 2: toont de overige 2 leveranciers (De Bron, Quality Street).
-     - Ga terug naar pagina 1.
+   - Klik op de link **Overzicht Allergenen** op de Manager homepage / dashboard.
+   - Laat zien dat de producten met allergenen **gesorteerd zijn (A-Z) op naam product** en dat er **maximaal 4 records per pagina** getoond worden (klik eventueel even door pagina 1, 2).
 
-3. **User Story 01 - Scenario 01**:
-   - Klik op het **pen-icoon (🖊️)** in de kolom *Leverancier Details* bij **Astra Sweets**.
-   - De pagina **Leverancier Details** opent (Wireframe-03) met alle 8 velden (incl. Den Dolderpad 2, Utrecht).
-   - Klik op de knop **Wijzig**.
-   - De pagina **Wijzig Leveranciergegevens** (Wireframe-04) opent.
-   - Verander het veld **Mobiel** in: `06-39398825`.
-   - Verander het veld **Straatnaam** in: `Den Dolderlaan`.
-   - Klik op de knop **Sla Op**.
-   - De melding verschijnt: *“De wijzigingen zijn doorgevoerd”*.
-   - Laat zien dat je na **3 seconden** automatisch wordt doorgestuurd naar de pagina *Leverancier Details* van Astra Sweets met de bijgewerkte gegevens.
+3. **User Story 01 - Scenario 01 (Filter op Lactose)**:
+   - Selecteer in de keuzelijst *Allergeen* de optie **Lactose**.
+   - Klik op de knop **Maak selectie**.
+   - Laat zien dat alleen de producten met het allergeen **Lactose** worden getoond (*Honingdrop*, *Kruis Drop*, *Zoute Ruitjes*).
 
-4. **User Story 01 - Scenario 02**:
-   - Ga terug naar het overzicht (via de knop *terug* of navigeer naar pagina 2).
-   - Klik op het **pen-icoon (🖊️)** bij leverancier **De Bron**.
-   - Klik op de knop **Wijzig**.
-   - Verander het veld **Mobiel** in: `06-39398825` (het nummer dat zojuist aan Astra Sweets is toegekend).
-   - Klik op de knop **Sla Op**.
-   - De foutmelding verschijnt: *“Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens”*.
-   - Laat zien dat je na **3 seconden** automatisch wordt doorgestuurd naar de pagina *Leverancier Details* van De Bron.
+4. **User Story 01 - Scenario 02 (Leveranciergegevens van Kruis Drop)**:
+   - Klik op het **vraagteken (`?`)** in de kolom *info* bij het product **Kruis Drop**.
+   - De pagina **Overzicht Leverancier gegevens** opent (Wireframe-03) met alle gegevens van **De Bron** (*Remco Veenstra*, *06-34291234*, *Lunteren*, *Leon van Bonstraat*, *213*).
+
+5. **User Story 01 - Scenario 03 (Filter op Soja & Leverancier zonder adresgegevens)**:
+   - Ga terug naar **Overzicht Allergenen**.
+   - Selecteer in de keuzelijst *Allergeen* de optie **Soja** en klik op **Maak selectie**.
+   - Alleen producten met het allergeen **Soja** verschijnen (*Drop ninja’s*, *Turtles*, *Zoute Rijen*, *Zoute Ruitjes*).
+   - Klik op het **vraagteken (`?`)** in de kolom *info* bij **Drop ninja’s**.
+   - De pagina **Overzicht Leverancier gegevens** opent (Wireframe-04) met **Hom Ken Food**, **Hom Ken**, **06-23458477** en de melding: **“Er zijn geen adresgegevens bekent”**.
