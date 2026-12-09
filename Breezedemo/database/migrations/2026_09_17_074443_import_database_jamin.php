@@ -195,6 +195,69 @@ BEGIN
         c.DatumGewijzigd = NOW(6)
     WHERE l.Id = p_id;
 END",
+            'sp_GetAllAllergenen' => "CREATE PROCEDURE sp_GetAllAllergenen()
+BEGIN
+    SELECT 
+        Id,
+        Naam,
+        Omschrijving
+    FROM Allergeen
+    WHERE IsActief = 1
+    ORDER BY Naam ASC;
+END",
+            'sp_GetProductenMetAllergenen' => "CREATE PROCEDURE sp_GetProductenMetAllergenen(
+    IN p_allergeenId INT,
+    IN p_limit INT,
+    IN p_offset INT
+)
+BEGIN
+    SELECT 
+        p.Id AS ProductId,
+        p.Naam AS ProductNaam,
+        a.Id AS AllergeenId,
+        a.Naam AS AllergeenNaam,
+        a.Omschrijving,
+        COALESCE(m.AantalAanwezig, 0) AS AantalAanwezig
+    FROM Product p
+    INNER JOIN ProductPerAllergeen ppa ON p.Id = ppa.ProductId
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    LEFT JOIN Magazijn m ON p.Id = m.ProductId
+    WHERE ppa.IsActief = 1
+      AND a.IsActief = 1
+      AND (p_allergeenId IS NULL OR p_allergeenId = 0 OR a.Id = p_allergeenId)
+    ORDER BY p.Naam ASC, a.Naam ASC
+    LIMIT p_limit OFFSET p_offset;
+END",
+            'sp_GetProductenMetAllergenenCount' => "CREATE PROCEDURE sp_GetProductenMetAllergenenCount(IN p_allergeenId INT)
+BEGIN
+    SELECT COUNT(*) AS Total
+    FROM Product p
+    INNER JOIN ProductPerAllergeen ppa ON p.Id = ppa.ProductId
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    WHERE ppa.IsActief = 1
+      AND a.IsActief = 1
+      AND (p_allergeenId IS NULL OR p_allergeenId = 0 OR a.Id = p_allergeenId);
+END",
+            'sp_GetLeverancierGegevensByProductId' => "CREATE PROCEDURE sp_GetLeverancierGegevensByProductId(IN p_productId INT)
+BEGIN
+    SELECT DISTINCT
+        l.Id AS LeverancierId,
+        l.Naam AS LeverancierNaam,
+        l.ContactPersoon,
+        l.Mobiel,
+        l.ContactId,
+        c.Stad,
+        c.Straat,
+        c.Huisnummer,
+        p.Naam AS ProductNaam
+    FROM Product p
+    INNER JOIN ProductPerLeverancier ppl ON p.Id = ppl.ProductId
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    LEFT JOIN Contact c ON l.ContactId = c.Id
+    WHERE p.Id = p_productId
+      AND l.IsActief = 1
+    LIMIT 1;
+END",
         ];
 
         foreach ($procedures as $name => $body) {
@@ -209,6 +272,10 @@ END",
     public function down(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeverancierGegevensByProductId');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetProductenMetAllergenenCount');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetProductenMetAllergenen');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetAllAllergenen');
         DB::statement('DROP PROCEDURE IF EXISTS sp_UpdateLeverancierEnContact');
         DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeverancierDetailsById');
         DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeveranciersCount');
