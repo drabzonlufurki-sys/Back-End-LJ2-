@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Database Script voor Jamin Magazijn & Beheer
--- Opdracht: BE-opdracht 03 (IO-SD-2509AB)
+-- Opdracht: BE-opdracht 04 (IO-SD-2509AB)
 -- Bevat 7 specificatietabellen met relaties, systeemvelden, initiële dataset en Stored Procedures
 -- ============================================================================
 
@@ -40,14 +40,14 @@ CREATE TABLE Leverancier (
     ContactPersoon VARCHAR(50) NOT NULL,
     LeverancierNummer VARCHAR(20) NOT NULL UNIQUE,
     Mobiel VARCHAR(15) NOT NULL UNIQUE,
-    ContactId INT UNSIGNED NOT NULL,
+    ContactId INT UNSIGNED NULL DEFAULT NULL,
     IsActief BIT(1) NOT NULL DEFAULT b'1',
     Opmerking VARCHAR(250) NULL DEFAULT NULL,
     DatumAangemaakt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     DatumGewijzigd DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT fk_leverancier_contact FOREIGN KEY (ContactId) 
         REFERENCES Contact (Id) 
-        ON DELETE RESTRICT 
+        ON DELETE SET NULL 
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -160,7 +160,8 @@ INSERT INTO Leverancier (Id, Naam, ContactPersoon, LeverancierNummer, Mobiel, Co
 (3, 'Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 3),
 (4, 'Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 4),
 (5, 'De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 5),
-(6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6);
+(6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6),
+(7, 'Hom Ken Food', 'Hom Ken', 'L1029234599', '06-23458477', NULL);
 
 -- ============================================================================
 -- Data Invoer: Product (Winegums IsActief = 0 conform specificatie)
@@ -178,7 +179,8 @@ INSERT INTO Product (Id, Naam, Barcode, IsActief) VALUES
 (10, 'Winegums', '8719587327527', b'0'),
 (11, 'Drop Munten', '8719587322345', b'1'),
 (12, 'Kruis Drop', '8719587322265', b'1'),
-(13, 'Zoute Ruitjes', '8719587323256', b'1');
+(13, 'Zoute Ruitjes', '8719587323256', b'1'),
+(14, 'Drop ninja’s', '8719587323277', b'1');
 
 -- ============================================================================
 -- Data Invoer: Magazijn
@@ -223,7 +225,8 @@ INSERT INTO ProductPerAllergeen (Id, ProductId, AllergeenId) VALUES
 (9, 12, 4),
 (10, 13, 1),
 (11, 13, 4),
-(12, 13, 5);
+(12, 13, 5),
+(13, 14, 5);
 
 -- ============================================================================
 -- Data Invoer: ProductPerLeverancier
@@ -245,7 +248,8 @@ INSERT INTO ProductPerLeverancier (Id, LeverancierId, ProductId, DatumLevering, 
 (14, 5, 11, '2024-11-10', 47, '2024-11-17'),
 (15, 5, 11, '2024-11-19', 60, '2024-11-26'),
 (16, 5, 12, '2024-11-11', 45, NULL),
-(17, 5, 13, '2024-11-12', 23, NULL);
+(17, 5, 13, '2024-11-12', 23, NULL),
+(18, 7, 14, '2024-11-14', 20, NULL);
 
 -- ============================================================================
 -- STORED PROCEDURES (Verplicht conform opdracht)
@@ -446,5 +450,88 @@ BEGIN
         c.Stad = p_stad,
         c.DatumGewijzigd = NOW(6)
     WHERE l.Id = p_id;
+END //
+DELIMITER ;
+
+-- ============================================================================
+-- STORED PROCEDURES VOOR OPDRACHT 04 (Overzicht Allergenen & Leverancier Info)
+-- ============================================================================
+
+DROP PROCEDURE IF EXISTS sp_GetAllAllergenen;
+DELIMITER //
+CREATE PROCEDURE sp_GetAllAllergenen()
+BEGIN
+    SELECT 
+        Id,
+        Naam,
+        Omschrijving
+    FROM Allergeen
+    WHERE IsActief = 1
+    ORDER BY Naam ASC;
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_GetProductenMetAllergenen;
+DELIMITER //
+CREATE PROCEDURE sp_GetProductenMetAllergenen(
+    IN p_allergeenId INT,
+    IN p_limit INT,
+    IN p_offset INT
+)
+BEGIN
+    SELECT 
+        p.Id AS ProductId,
+        p.Naam AS ProductNaam,
+        a.Id AS AllergeenId,
+        a.Naam AS AllergeenNaam,
+        a.Omschrijving,
+        COALESCE(m.AantalAanwezig, 0) AS AantalAanwezig
+    FROM Product p
+    INNER JOIN ProductPerAllergeen ppa ON p.Id = ppa.ProductId
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    LEFT JOIN Magazijn m ON p.Id = m.ProductId
+    WHERE ppa.IsActief = 1
+      AND a.IsActief = 1
+      AND (p_allergeenId IS NULL OR p_allergeenId = 0 OR a.Id = p_allergeenId)
+    ORDER BY p.Naam ASC, a.Naam ASC
+    LIMIT p_limit OFFSET p_offset;
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_GetProductenMetAllergenenCount;
+DELIMITER //
+CREATE PROCEDURE sp_GetProductenMetAllergenenCount(IN p_allergeenId INT)
+BEGIN
+    SELECT COUNT(*) AS Total
+    FROM Product p
+    INNER JOIN ProductPerAllergeen ppa ON p.Id = ppa.ProductId
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    WHERE ppa.IsActief = 1
+      AND a.IsActief = 1
+      AND (p_allergeenId IS NULL OR p_allergeenId = 0 OR a.Id = p_allergeenId);
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_GetLeverancierGegevensByProductId;
+DELIMITER //
+CREATE PROCEDURE sp_GetLeverancierGegevensByProductId(IN p_productId INT)
+BEGIN
+    SELECT DISTINCT
+        l.Id AS LeverancierId,
+        l.Naam AS LeverancierNaam,
+        l.ContactPersoon,
+        l.Mobiel,
+        l.ContactId,
+        c.Stad,
+        c.Straat,
+        c.Huisnummer,
+        p.Naam AS ProductNaam
+    FROM Product p
+    INNER JOIN ProductPerLeverancier ppl ON p.Id = ppl.ProductId
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    LEFT JOIN Contact c ON l.ContactId = c.Id
+    WHERE p.Id = p_productId
+      AND l.IsActief = 1
+    LIMIT 1;
 END //
 DELIMITER ;
