@@ -46,6 +46,12 @@
                         >
                             Wijzigen Leveranciers
                         </a>
+                        <a
+                            href="{{ route('allergenen.overzicht') }}"
+                            class="inline-block px-5 py-1.5 text-white bg-emerald-600 hover:bg-emerald-700 rounded-sm text-sm font-semibold leading-normal shadow"
+                        >
+                            Overzicht Allergenen
+                        </a>
                     @else
                         <a
                             href="{{ route('login') }}"
@@ -70,7 +76,7 @@
                 <div class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
                     <h1 class="mb-1 font-medium text-lg text-gray-900 dark:text-white">Jamin Magazijn Beheer</h1>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
                         <div class="p-4 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50">
                             <h2 class="text-sm font-bold text-red-900 dark:text-red-300 mb-1">Overzicht Magazijn Jamin</h2>
                             <p class="text-xs text-red-700 dark:text-red-400 mb-3">Bekijk alle producten gesorteerd op barcode, controleer leveringsdata en allergeneninformatie.</p>
@@ -90,6 +96,13 @@
                             <p class="text-xs text-blue-700 dark:text-blue-400 mb-3">Bekijk leverancierdetails en werk adres- en contactgegevens bij.</p>
                             <a href="{{ route('leverancier.wijzigen.overzicht') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider rounded shadow transition">
                                 Wijzigen Leveranciers &rarr;
+                            </a>
+                        </div>
+                        <div class="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+                            <h2 class="text-sm font-bold text-emerald-900 dark:text-emerald-300 mb-1">Overzicht Allergenen</h2>
+                            <p class="text-xs text-emerald-700 dark:text-emerald-400 mb-3">Filter producten op allergeen en bekijk de contactgegevens van de leverancier.</p>
+                            <a href="{{ route('allergenen.overzicht') }}" class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider rounded shadow transition">
+                                Overzicht Allergenen &rarr;
                             </a>
                         </div>
                     </div>
