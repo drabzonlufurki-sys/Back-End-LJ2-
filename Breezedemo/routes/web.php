@@ -36,6 +36,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/leverancier/{id}/edit', [LeverancierController::class, 'edit'])->name('leverancier.edit');
     Route::post('/leverancier/{id}/update', [LeverancierController::class, 'update'])->name('leverancier.update');
 
+    // Opdracht 04 - User Story 01: Overzicht Allergenen & Leverancier Gegevens
+    Route::get('/allergenen', [AllergeenController::class, 'overzicht'])->name('allergenen.overzicht');
+    Route::get('/allergenen/product/{productId}/leverancier', [AllergeenController::class, 'leverancierInfo'])->name('allergenen.leverancier');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
