@@ -197,4 +197,23 @@ class Leverancier extends Model
 
         return (bool)$result;
     }
+
+    /**
+     * Haal de leveranciergegevens inclusief optionele adresgegevens op voor een product met allergeen (Opdracht 04).
+     * Maakt gebruik van OOP, PDO en sp_GetLeverancierGegevensByProductId.
+     *
+     * @param int $productId
+     * @return object|null
+     */
+    public static function getLeverancierGegevensByProductId(int $productId): ?object
+    {
+        $pdo = DB::connection()->getPdo();
+        $stmt = $pdo->prepare("CALL sp_GetLeverancierGegevensByProductId(:productId)");
+        $stmt->bindParam(':productId', $productId, PDO::PARAM_INT);
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_OBJ);
+        $stmt->closeCursor();
+
+        return $result ?: null;
+    }
 }
